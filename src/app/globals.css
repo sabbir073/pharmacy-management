@@ -1,26 +1,78 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* ─── Light Theme (default) ─── */
+:root {
+  --bg-page: #F5F6FA;
+  --bg-card: #FFFFFF;
+  --bg-card-hover: rgba(0,0,0,0.02);
+  --bg-sidebar: #FFFFFF;
+  --bg-header: #FFFFFF;
+  --bg-input: #F3F4F6;
+  --bg-stat: #F3F4F6;
+  --border-main: #E5E7EB;
+  --border-light: #F0F0F5;
+  --text-1: #111827;
+  --text-2: #6B7280;
+  --text-3: #9CA3AF;
+  --chart-grid: #E8E8EF;
+  --shadow-card: 0 1px 3px rgba(0,0,0,0.06);
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ─── Dark Theme ─── */
+.dark {
+  color-scheme: dark;
+  --bg-page: #262626;
+  --bg-card: #262626;
+  --bg-card-hover: rgba(255,255,255,0.03);
+  --bg-sidebar: #000100;
+  --bg-header: #262626;
+  --bg-input: #262626;
+  --bg-stat: #262626;
+  --border-main: rgba(255,255,255,0.12);
+  --border-light: rgba(255,255,255,0.12);
+  --text-1: #FFFFFF;
+  --text-2: #8B8B9E;
+  --text-3: #6B6B80;
+  --chart-grid: #1C1C35;
+  --shadow-card: none;
 }
+
+/* ─── Utility classes using CSS variables (runtime-responsive) ─── */
+.bg-page { background-color: var(--bg-page) !important; }
+.bg-card { background-color: var(--bg-card) !important; }
+.bg-card-hover { background-color: var(--bg-card-hover) !important; }
+.bg-sidebar { background-color: var(--bg-sidebar) !important; }
+.bg-header { background-color: var(--bg-header) !important; }
+.bg-input { background-color: var(--bg-input) !important; }
+.bg-stat { background-color: var(--bg-stat) !important; }
+.border-border { border-color: var(--border-main) !important; }
+.border-border-light { border-color: var(--border-light) !important; }
+.text-t1 { color: var(--text-1) !important; }
+.text-t2 { color: var(--text-2) !important; }
+.text-t3 { color: var(--text-3) !important; }
+.placeholder-t3::placeholder { color: var(--text-3) !important; }
+.hover\:bg-card-hover:hover { background-color: var(--bg-card-hover) !important; }
+.hover\:text-t1:hover { color: var(--text-1) !important; }
+
+/* Custom scrollbar */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #888; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #555; }
+
+/* Ant Design overrides */
+.dark .ant-table-tbody > tr:hover > td { background: #1f1f1f !important; }
+
+/* Wave animation */
+@keyframes wave {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(20deg); }
+  50% { transform: rotate(-10deg); }
+  75% { transform: rotate(20deg); }
+}
+.animate-wave { animation: wave 1.5s ease-in-out infinite; transform-origin: 70% 70%; }
