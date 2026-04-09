@@ -1,12 +1,13 @@
 'use client';
 
 import React, { useState, useEffect, Suspense } from 'react';
-import { message, Spin } from 'antd';
+import { App, Spin } from 'antd';
 import { signIn, useSession } from 'next-auth/react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 
 function LoginContent() {
+  const { message } = App.useApp();
   const [loading, setLoading] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -70,12 +71,12 @@ function LoginContent() {
   return (
     <div>
       {/* Heading */}
-      <h1 className="text-white text-[32px] font-bold mb-2">
+      <h1 className="text-white text-[36px] font-bold mb-2 text-center">
         Welcome Back Phermo
       </h1>
-      <p className="text-[#8B8B9E] text-sm mb-10">
+      <p className="text-[#8B8B9E] text-[18px] mb-10 text-center">
         Don&apos;t have an account?{' '}
-        <Link href="/signup" className="text-[#4461F2] hover:text-[#5B75FF] font-medium">
+        <Link href="/signup" className="font-medium" style={{ color: '#4461F2', textDecoration: 'underline' }}>
           Create now
         </Link>
       </p>
@@ -83,7 +84,7 @@ function LoginContent() {
       <form onSubmit={onSubmit} className="space-y-5">
         {/* Email */}
         <div>
-          <label className="block text-[#8B8B9E] text-sm font-medium mb-2">Email</label>
+          <label className="block text-white text-[14px] font-medium mb-2">Email</label>
           <div className="relative">
             <div className="absolute left-4 top-1/2 -translate-y-1/2 text-[#8B8B9E]">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
@@ -96,7 +97,7 @@ function LoginContent() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="Enter your email"
-              className="w-full h-[52px] bg-[#14142B] border border-[#2A2A3C] rounded-xl pl-12 pr-4 text-white placeholder-[#4A4A5A] text-sm focus:outline-none focus:border-[#4461F2] transition-colors"
+              className="w-full h-[52px] bg-transparent border border-[#3A3A3A] rounded-xl pl-12 pr-4 text-white placeholder-[#4A4A5A] text-sm focus:outline-none focus:border-[#3A3A3A] transition-colors"
               required
             />
           </div>
@@ -104,7 +105,7 @@ function LoginContent() {
 
         {/* Password */}
         <div>
-          <label className="block text-[#8B8B9E] text-sm font-medium mb-2">Password</label>
+          <label className="block text-white text-[14px] font-medium mb-2">Password</label>
           <div className="relative">
             <div className="absolute left-4 top-1/2 -translate-y-1/2 text-[#8B8B9E]">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
@@ -117,7 +118,7 @@ function LoginContent() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Enter your password"
-              className="w-full h-[52px] bg-[#14142B] border border-[#2A2A3C] rounded-xl pl-12 pr-12 text-white placeholder-[#4A4A5A] text-sm focus:outline-none focus:border-[#4461F2] transition-colors"
+              className="w-full h-[52px] bg-transparent border border-[#3A3A3A] rounded-xl pl-12 pr-12 text-white placeholder-[#4A4A5A] text-sm focus:outline-none focus:border-[#3A3A3A] transition-colors"
               required
             />
             <button
@@ -141,7 +142,7 @@ function LoginContent() {
 
           {/* Forgot password link */}
           <div className="flex justify-end mt-2">
-            <Link href="/forgot-password" className="text-[#4461F2] hover:text-[#5B75FF] text-sm font-medium">
+            <Link href="/forgot-password" className="text-[12px] font-medium" style={{ color: '#FFFFFF', textDecoration: 'underline' }}>
               Forgot Password?
             </Link>
           </div>
@@ -151,7 +152,8 @@ function LoginContent() {
         <button
           type="submit"
           disabled={loading}
-          className="w-full h-[52px] bg-[#4461F2] hover:bg-[#3751E0] text-white font-semibold rounded-xl transition-colors flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
+          className="w-full h-[52px] text-white font-semibold rounded-xl transition-all flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed hover:brightness-110"
+          style={{ background: 'linear-gradient(90deg, #4961BD 0%, #4A65CA 25%, #5477EF 50%, #4962C2 75%, #4860BC 100%)' }}
         >
           {loading ? (
             <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
@@ -163,16 +165,16 @@ function LoginContent() {
 
       {/* Divider */}
       <div className="flex items-center gap-4 my-7">
-        <div className="flex-1 h-px bg-[#2A2A3C]" />
+        <div className="flex-1 h-px bg-[#3A3A3A]" />
         <span className="text-[#8B8B9E] text-sm">Or</span>
-        <div className="flex-1 h-px bg-[#2A2A3C]" />
+        <div className="flex-1 h-px bg-[#3A3A3A]" />
       </div>
 
       {/* Social login buttons */}
-      <div className="flex gap-3">
+      <div className="flex flex-col sm:flex-row gap-3">
         <button
           type="button"
-          className="flex-1 h-[52px] bg-[#14142B] border border-[#2A2A3C] rounded-xl flex items-center justify-center gap-2.5 text-white text-sm font-medium hover:border-[#3A3A4C] transition-colors"
+          className="w-full h-[52px] bg-transparent border border-[#3A3A3A] rounded-xl flex items-center justify-center gap-2.5 text-white text-sm font-medium hover:bg-white/5 transition-colors"
         >
           <svg width="20" height="20" viewBox="0 0 24 24">
             <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 01-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4"/>
@@ -184,7 +186,7 @@ function LoginContent() {
         </button>
         <button
           type="button"
-          className="flex-1 h-[52px] bg-[#14142B] border border-[#2A2A3C] rounded-xl flex items-center justify-center gap-2.5 text-white text-sm font-medium hover:border-[#3A3A4C] transition-colors"
+          className="w-full h-[52px] bg-transparent border border-[#3A3A3A] rounded-xl flex items-center justify-center gap-2.5 text-white text-sm font-medium hover:bg-white/5 transition-colors"
         >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="#1877F2">
             <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>

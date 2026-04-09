@@ -16,13 +16,10 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Email is required' }, { status: 400 });
     }
 
-    // Check if user exists (for password reset)
-    if (purpose === 'password_reset') {
-      const userResult = await query('SELECT id FROM users WHERE email = $1 AND is_active = true', [email]);
-      if (userResult.rows.length === 0) {
-        // Return success anyway to prevent email enumeration
-        return NextResponse.json({ message: 'If an account exists, an OTP has been sent' });
-      }
+    // Check if user exists
+    const userResult = await query('SELECT id FROM users WHERE email = $1 AND is_active = true', [email]);
+    if (userResult.rows.length === 0) {
+      return NextResponse.json({ error: 'No account found with this email address' }, { status: 404 });
     }
 
     // Delete any existing OTPs for this email+purpose
@@ -32,44 +29,52 @@ export async function POST(request: NextRequest) {
     const code = generateOtp();
     const expiresAt = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
 
-    // Store OTP
+    // Store OTP in DB linked to this specific email
     await query(
       'INSERT INTO otp_codes (email, code, purpose, expires_at) VALUES ($1, $2, $3, $4)',
       [email, code, purpose, expiresAt]
     );
 
-    // Send OTP via email
+    // Try to send OTP via email
+    let emailSent = false;
     try {
-      const transporter = nodemailer.createTransport({
-        host: process.env.SMTP_HOST,
-        port: parseInt(process.env.SMTP_PORT || '587'),
-        secure: process.env.SMTP_SECURE === 'true',
-        auth: {
-          user: process.env.SMTP_USER,
-          pass: process.env.SMTP_PASS,
-        },
-      });
+      const smtpHost = process.env.SMTP_HOST;
+      const smtpUser = process.env.SMTP_USER;
+      const smtpPass = process.env.SMTP_PASS;
 
-      await transporter.sendMail({
-        from: process.env.EMAIL_FROM || 'noreply@pharmacy.com',
-        to: email,
-        subject: 'Your Verification Code - Phermo',
-        html: `
-          <div style="font-family: Arial, sans-serif; max-width: 400px; margin: 0 auto; padding: 40px 20px;">
-            <h2 style="color: #333; text-align: center;">Verification Code</h2>
-            <p style="color: #666; text-align: center;">Your OTP code is:</p>
-            <div style="text-align: center; margin: 30px 0;">
-              <span style="font-size: 36px; font-weight: bold; letter-spacing: 12px; color: #4461F2;">${code}</span>
+      // Only attempt email if SMTP is properly configured
+      if (smtpHost && smtpUser && smtpPass && smtpUser !== 'your-email@gmail.com') {
+        const transporter = nodemailer.createTransport({
+          host: smtpHost,
+          port: parseInt(process.env.SMTP_PORT || '587'),
+          secure: process.env.SMTP_SECURE === 'true',
+          auth: { user: smtpUser, pass: smtpPass },
+        });
+
+        await transporter.sendMail({
+          from: process.env.EMAIL_FROM || 'noreply@pharmacy.com',
+          to: email,
+          subject: 'Your Verification Code - Phermo',
+          html: `
+            <div style="font-family: Arial, sans-serif; max-width: 400px; margin: 0 auto; padding: 40px 20px;">
+              <h2 style="color: #333; text-align: center;">Verification Code</h2>
+              <p style="color: #666; text-align: center;">Your OTP code is:</p>
+              <div style="text-align: center; margin: 30px 0;">
+                <span style="font-size: 36px; font-weight: bold; letter-spacing: 12px; color: #4461F2;">${code}</span>
+              </div>
+              <p style="color: #999; text-align: center; font-size: 13px;">This code will expire in 10 minutes.</p>
             </div>
-            <p style="color: #999; text-align: center; font-size: 13px;">This code will expire in 10 minutes.</p>
-            <p style="color: #999; text-align: center; font-size: 13px;">If you didn't request this, please ignore this email.</p>
-          </div>
-        `,
-      });
+          `,
+        });
+        emailSent = true;
+      }
     } catch (emailErr) {
       console.error('Failed to send OTP email:', emailErr);
-      // In development, log the OTP to console
-      console.log(`[DEV] OTP for ${email}: ${code}`);
+    }
+
+    if (!emailSent) {
+      // SMTP not configured - log to console for development
+      console.log(`[DEV] OTP for ${email}: ${code} (Master OTP: 3333)`);
     }
 
     return NextResponse.json({ message: 'OTP sent successfully' });

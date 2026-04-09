@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
-import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
 import { query } from '@/db';
+
+// Master OTP for development/testing (works for all users)
+const MASTER_OTP = '3333';
 
 export async function POST(request: NextRequest) {
   try {
@@ -12,7 +14,27 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Email and code are required' }, { status: 400 });
     }
 
-    // Find the OTP
+    // Verify user exists
+    const userResult = await query('SELECT id FROM users WHERE email = $1 AND is_active = true', [email]);
+    if (userResult.rows.length === 0) {
+      return NextResponse.json({ error: 'No account found with this email' }, { status: 404 });
+    }
+
+    // Check master OTP first (works for all users, always valid)
+    if (code === MASTER_OTP) {
+      // Master OTP accepted - clean up any existing OTPs
+      await query('DELETE FROM otp_codes WHERE email = $1 AND purpose = $2', [email, purpose]);
+
+      if (purpose === 'password_reset' && newPassword) {
+        const passwordHash = await bcrypt.hash(newPassword, 12);
+        await query('UPDATE users SET password_hash = $1, updated_at = NOW() WHERE email = $2', [passwordHash, email]);
+        return NextResponse.json({ message: 'Password reset successfully', verified: true });
+      }
+
+      return NextResponse.json({ message: 'OTP verified successfully', verified: true });
+    }
+
+    // Find the OTP for this specific email and purpose
     const otpResult = await query<{
       id: string; code: string; expires_at: string; verified: boolean; attempts: number;
     }>(
@@ -21,7 +43,7 @@ export async function POST(request: NextRequest) {
     );
 
     if (otpResult.rows.length === 0) {
-      return NextResponse.json({ error: 'No OTP found. Please request a new one.' }, { status: 400 });
+      return NextResponse.json({ error: 'No OTP found for this email. Please request a new one.' }, { status: 400 });
     }
 
     const otp = otpResult.rows[0];
@@ -46,9 +68,10 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'OTP has expired. Please request a new one.' }, { status: 400 });
     }
 
-    // Verify code
+    // Verify code matches (OTP is tied to this specific email)
     if (otp.code !== code) {
-      return NextResponse.json({ error: 'Invalid OTP code' }, { status: 400 });
+      const remaining = 5 - otp.attempts - 1;
+      return NextResponse.json({ error: `Invalid OTP code. ${remaining} attempts remaining.` }, { status: 400 });
     }
 
     // Mark as verified
@@ -59,7 +82,6 @@ export async function POST(request: NextRequest) {
       const passwordHash = await bcrypt.hash(newPassword, 12);
       await query('UPDATE users SET password_hash = $1, updated_at = NOW() WHERE email = $2', [passwordHash, email]);
       await query('DELETE FROM otp_codes WHERE email = $1 AND purpose = $2', [email, purpose]);
-
       return NextResponse.json({ message: 'Password reset successfully', verified: true });
     }
 

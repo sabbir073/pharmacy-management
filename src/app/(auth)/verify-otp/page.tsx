@@ -1,10 +1,11 @@
 'use client';
 
 import React, { useState, useRef, useEffect, Suspense } from 'react';
-import { message, Spin } from 'antd';
+import { App, Spin } from 'antd';
 import { useRouter, useSearchParams } from 'next/navigation';
 
 function VerifyOtpContent() {
+  const { message } = App.useApp();
   const [otp, setOtp] = useState(['', '', '', '']);
   const [loading, setLoading] = useState(false);
   const [resending, setResending] = useState(false);
@@ -135,16 +136,16 @@ function VerifyOtpContent() {
 
   return (
     <div className="text-center">
-      <h1 className="text-white text-[32px] font-bold mb-3">OTP Verification</h1>
-      <p className="text-[#8B8B9E] text-sm mb-1">
+      <h1 className="text-white text-[36px] font-bold mb-3">OTP Verification</h1>
+      <p className="text-[#8B8B9E] text-[18px] mb-1">
         We have sent a verification code to email address
       </p>
-      <p className="text-sm mb-8">
+      <p className="text-[18px] mb-8">
         <span className="text-white font-semibold">{email}</span>{' '}
         <button
           type="button"
           onClick={() => router.back()}
-          className="text-[#4461F2] hover:text-[#5B75FF] font-medium"
+          className="font-medium" style={{ color: '#4461F2', textDecoration: 'none' }}
         >
           Wrong Email?
         </button>
@@ -164,7 +165,7 @@ function VerifyOtpContent() {
               onChange={(e) => handleChange(index, e.target.value)}
               onKeyDown={(e) => handleKeyDown(index, e)}
               onPaste={index === 0 ? handlePaste : undefined}
-              className="w-[72px] h-[56px] bg-[#14142B] border border-[#2A2A3C] rounded-xl text-white text-xl font-semibold text-center focus:outline-none focus:border-[#4461F2] transition-colors"
+              className="w-[72px] h-[56px] bg-transparent border border-[#3A3A3A] rounded-xl text-white text-xl font-semibold text-center focus:outline-none focus:border-[#3A3A3A] transition-colors"
             />
           ))}
         </div>
@@ -173,7 +174,8 @@ function VerifyOtpContent() {
         <button
           type="submit"
           disabled={loading || otp.join('').length !== 4}
-          className="w-full h-[52px] bg-[#4461F2] hover:bg-[#3751E0] text-white font-semibold rounded-xl transition-colors flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
+          className="w-full h-[52px] text-white font-semibold rounded-xl transition-all flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed hover:brightness-110"
+          style={{ background: 'linear-gradient(90deg, #4961BD 0%, #4A65CA 25%, #5477EF 50%, #4962C2 75%, #4860BC 100%)' }}
         >
           {loading ? (
             <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
@@ -190,7 +192,7 @@ function VerifyOtpContent() {
           type="button"
           onClick={handleResend}
           disabled={resending}
-          className="text-[#4461F2] hover:text-[#5B75FF] font-medium disabled:opacity-60"
+          className="font-medium disabled:opacity-60" style={{ color: '#4461F2', textDecoration: 'none' }}
         >
           {resending ? 'Sending...' : 'Resend'}
         </button>

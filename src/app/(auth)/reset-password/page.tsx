@@ -1,10 +1,11 @@
 'use client';
 
 import React, { useState, useEffect, Suspense } from 'react';
-import { message, Spin } from 'antd';
+import { App, Spin } from 'antd';
 import { useRouter, useSearchParams } from 'next/navigation';
 
 function ResetPasswordContent() {
+  const { message } = App.useApp();
   const [loading, setLoading] = useState(false);
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -33,12 +34,12 @@ function ResetPasswordContent() {
   if (success) {
     return (
       <div className="text-center">
-        <h1 className="text-white text-[32px] font-bold leading-tight mb-4">
+        <h1 className="text-white text-[36px] font-bold leading-tight mb-4">
           Well Done Your<br />
           Password Change<br />
           Successfully
         </h1>
-        <p className="text-[#8B8B9E] text-sm mb-8 leading-relaxed">
+        <p className="text-[#8B8B9E] text-[18px] mb-8 leading-relaxed">
           Always remember the password for account at<br />
           Tabor study.
         </p>
@@ -46,7 +47,8 @@ function ResetPasswordContent() {
         <button
           type="button"
           onClick={() => router.push('/login')}
-          className="w-full h-[52px] bg-[#4461F2] hover:bg-[#3751E0] text-white font-semibold rounded-xl transition-colors"
+          className="w-full h-[52px] text-white font-semibold rounded-xl transition-all hover:brightness-110"
+          style={{ background: 'linear-gradient(90deg, #4961BD 0%, #4A65CA 25%, #5477EF 50%, #4962C2 75%, #4860BC 100%)' }}
         >
           Back to Sign In
         </button>
@@ -110,17 +112,17 @@ function ResetPasswordContent() {
 
   return (
     <div>
-      <h1 className="text-white text-[32px] font-bold mb-3">Create a new password</h1>
-      <p className="text-[#8B8B9E] text-sm mb-10 leading-relaxed text-center sm:text-left">
-        Set your new password with minimum 8<br className="hidden sm:block" />
-        {' '}characters with a combination of letters and<br className="hidden sm:block" />
+      <h1 className="text-white text-[36px] font-bold mb-3 text-center">Create a new password</h1>
+      <p className="text-[#8B8B9E] text-[18px] mb-10 leading-relaxed text-center">
+        Set your new password with minimum 8
+        {' '}characters with a combination of letters and
         {' '}numbers
       </p>
 
       <form onSubmit={onSubmit} className="space-y-5">
         {/* New Password */}
         <div>
-          <label className="block text-[#8B8B9E] text-sm font-medium mb-2">New Password</label>
+          <label className="block text-white text-[14px] font-medium mb-2">New Password</label>
           <div className="relative">
             <div className="absolute left-4 top-1/2 -translate-y-1/2 text-[#8B8B9E]">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
@@ -133,7 +135,7 @@ function ResetPasswordContent() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Min. 8 characters"
-              className="w-full h-[52px] bg-[#14142B] border border-[#2A2A3C] rounded-xl pl-12 pr-12 text-white placeholder-[#4A4A5A] text-sm focus:outline-none focus:border-[#4461F2] transition-colors"
+              className="w-full h-[52px] bg-transparent border border-[#3A3A3A] rounded-xl pl-12 pr-12 text-white placeholder-[#4A4A5A] text-sm focus:outline-none focus:border-[#3A3A3A] transition-colors"
               required
               minLength={8}
             />
@@ -143,7 +145,7 @@ function ResetPasswordContent() {
 
         {/* Confirmation New Password */}
         <div>
-          <label className="block text-[#8B8B9E] text-sm font-medium mb-2">Confirmation New Password</label>
+          <label className="block text-white text-[14px] font-medium mb-2">Confirmation New Password</label>
           <div className="relative">
             <div className="absolute left-4 top-1/2 -translate-y-1/2 text-[#8B8B9E]">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
@@ -156,7 +158,7 @@ function ResetPasswordContent() {
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               placeholder="Confirm your password"
-              className="w-full h-[52px] bg-[#14142B] border border-[#2A2A3C] rounded-xl pl-12 pr-12 text-white placeholder-[#4A4A5A] text-sm focus:outline-none focus:border-[#4461F2] transition-colors"
+              className="w-full h-[52px] bg-transparent border border-[#3A3A3A] rounded-xl pl-12 pr-12 text-white placeholder-[#4A4A5A] text-sm focus:outline-none focus:border-[#3A3A3A] transition-colors"
               required
             />
             <EyeIcon show={showConfirm} onClick={() => setShowConfirm(!showConfirm)} />
@@ -167,7 +169,8 @@ function ResetPasswordContent() {
         <button
           type="submit"
           disabled={loading}
-          className="w-full h-[52px] bg-[#4461F2] hover:bg-[#3751E0] text-white font-semibold rounded-xl transition-colors flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
+          className="w-full h-[52px] text-white font-semibold rounded-xl transition-all flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed hover:brightness-110"
+          style={{ background: 'linear-gradient(90deg, #4961BD 0%, #4A65CA 25%, #5477EF 50%, #4962C2 75%, #4860BC 100%)' }}
         >
           {loading ? (
             <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
